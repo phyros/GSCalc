@@ -1,0 +1,23 @@
+# Node & Web build
+node_modules/
+dist/
+release/
+dist-electron/
+
+# Logs & temp
+*.log
+.DS_Store
+.system_generated/
+scratch/
+
+# Android build
+android/.gradle/
+android/**/build/
+android/build/
+android/local.properties
+android/.idea/
+android/*.iml
+
+# IDE
+.idea/
+.vscode/

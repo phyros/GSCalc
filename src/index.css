@@ -1,0 +1,127 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-term-bg: #0b0e14;
+  --color-term-panel: #11151c;
+  --color-term-card: #161b24;
+  --color-term-border: #232a35;
+  --color-term-accent: #3fb950;
+  --color-term-accent-glow: rgba(63, 185, 80, 0.35);
+  --color-term-text: #c9d1d9;
+  --color-term-muted: #6e7681;
+}
+
+/* Theme Variations */
+.theme-matrix {
+  --color-term-bg: #080c08;
+  --color-term-panel: #0d140e;
+  --color-term-card: #121c13;
+  --color-term-border: #1a2a1c;
+  --color-term-accent: #39ff14;
+  --color-term-accent-glow: rgba(57, 255, 20, 0.4);
+  --color-term-text: #b6f8b6;
+  --color-term-muted: #4e8052;
+}
+
+.theme-cyber-amber {
+  --color-term-bg: #120e06;
+  --color-term-panel: #1a1409;
+  --color-term-card: #231b0d;
+  --color-term-border: #3b2e16;
+  --color-term-accent: #ffb400;
+  --color-term-accent-glow: rgba(255, 180, 0, 0.4);
+  --color-term-text: #fbe3b5;
+  --color-term-muted: #8e7343;
+}
+
+.theme-slate {
+  --color-term-bg: #0b0e14;
+  --color-term-panel: #121824;
+  --color-term-card: #182030;
+  --color-term-border: #27354d;
+  --color-term-accent: #58a6ff;
+  --color-term-accent-glow: rgba(88, 166, 255, 0.35);
+  --color-term-text: #d0d7de;
+  --color-term-muted: #7d8590;
+}
+
+.theme-tokyo-night {
+  --color-term-bg: #16161e;
+  --color-term-panel: #1a1b26;
+  --color-term-card: #24283b;
+  --color-term-border: #383e5a;
+  --color-term-accent: #7aa2f7;
+  --color-term-accent-glow: rgba(122, 162, 247, 0.35);
+  --color-term-text: #c0caf5;
+  --color-term-muted: #565f89;
+}
+
+.theme-dracula {
+  --color-term-bg: #1e1f29;
+  --color-term-panel: #282a36;
+  --color-term-card: #343746;
+  --color-term-border: #44475a;
+  --color-term-accent: #bd93f9;
+  --color-term-accent-glow: rgba(189, 147, 249, 0.4);
+  --color-term-text: #f8f8f2;
+  --color-term-muted: #6272a4;
+}
+
+body {
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  background-color: var(--color-term-bg);
+  color: var(--color-term-text);
+  user-select: text;
+}
+
+/* Custom terminal scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-term-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-term-border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-term-accent);
+}
+
+/* Glowing text and terminal effects */
+.text-terminal-accent {
+  color: var(--color-term-accent);
+}
+
+.bg-terminal-panel {
+  background-color: var(--color-term-panel);
+}
+
+.bg-terminal-card {
+  background-color: var(--color-term-card);
+}
+
+.border-terminal {
+  border-color: var(--color-term-border);
+}
+
+.glow-accent {
+  text-shadow: 0 0 10px var(--color-term-accent-glow);
+}
+
+.glow-box {
+  box-shadow: 0 0 15px var(--color-term-accent-glow);
+}
+
+/* CRT scanlines effect (subtle) */
+.scanlines {
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.25) 50%
+  );
+  background-size: 100% 4px;
+}
