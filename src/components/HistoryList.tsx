@@ -6,7 +6,7 @@ import { Terminal, Star, Trash2 } from 'lucide-react';
 interface HistoryListProps {
   entries: CalculationEntry[];
   searchQuery: string;
-  onInsertInput: (text: string) => void;
+  onInsertInput: (text: string, replace?: boolean) => void;
   onEditRecalculate: (entry: CalculationEntry) => void;
   onToggleFavorite: (id: string) => void;
   onDelete: (id: string) => void;

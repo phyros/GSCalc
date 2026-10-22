@@ -61,7 +61,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
         <span><kbd className="px-1 py-0.2 bg-terminal-card border border-terminal rounded text-gray-300">Enter</kbd> calc</span>
         <span><kbd className="px-1 py-0.2 bg-terminal-card border border-terminal rounded text-gray-300">Tab</kbd> complete</span>
         <span><kbd className="px-1 py-0.2 bg-terminal-card border border-terminal rounded text-gray-300">↑/↓</kbd> history</span>
-        <span><kbd className="px-1 py-0.2 bg-terminal-card border border-terminal rounded text-gray-300">Double-Click</kbd> insert result</span>
+        <span><kbd className="px-1 py-0.2 bg-terminal-card border border-terminal rounded text-gray-300">Double-Click</kbd> insert result/formula</span>
       </div>
 
       {/* Right: FX Rates Status & Online Indicator */}

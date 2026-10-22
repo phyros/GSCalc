@@ -18,6 +18,8 @@ export interface CalculationEntry {
   isFavorite?: boolean;
   recalculatedFromId?: string;
   error?: string;
+  rawFormula?: string;
+  calculationLog?: string[];
 }
 
 export interface VariableItem {

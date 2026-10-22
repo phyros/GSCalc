@@ -85,15 +85,24 @@ export interface CalculationResult {
   isConstant?: boolean;
   assignedConst?: string;
   assignedVar?: string;
+  calculationLog?: string[];
 }
 
 export class CalculationEngine {
-  private reservedWords = new Set([
-    'ans', 'pi', 'e', 'to', 'in', 'as', 'of',
+  private mathFunctionsAndConstants = new Set([
+    'ans', 'pi', 'e',
     'sqrt', 'abs', 'round', 'floor', 'ceil',
     'sin', 'cos', 'tan', 'asin', 'acos', 'atan',
     'log', 'ln', 'exp', 'factorial', 'min', 'max', 'sum', 'avg'
   ]);
+  private lowercaseKeywords = new Set(['to', 'in', 'as', 'of', 'const']);
+
+  public isReservedIdentifier(name: string): boolean {
+    const lower = name.toLowerCase();
+    if (this.mathFunctionsAndConstants.has(lower)) return true;
+    if (this.lowercaseKeywords.has(name) && name === lower) return true;
+    return false;
+  }
 
   public tokenize(input: string): Token[] {
     const tokens: Token[] = [];
@@ -180,11 +189,23 @@ export class CalculationEngine {
           i++;
         }
         const word = input.slice(start, i);
-        const lower = word.toLowerCase();
 
-        if (lower === 'to' || lower === 'in' || lower === 'as') {
-          tokens.push({ type: 'CONVERT_KEYWORD', value: lower, pos: start });
-        } else if (lower === 'of') {
+        // Only strictly lowercase 'to', 'in', 'as' can be conversion keywords,
+        // and only when preceded by an operand (not an operator or opening paren)
+        if (word === 'to' || word === 'in' || word === 'as') {
+          const prevTok = tokens.length > 0 ? tokens[tokens.length - 1] : null;
+          const prevIsOperatorOrParen = prevTok && (
+            prevTok.type === 'OPERATOR' || 
+            prevTok.type === 'LPAREN' || 
+            prevTok.type === 'ASSIGN' || 
+            prevTok.type === 'COMMA'
+          );
+          if (!prevIsOperatorOrParen) {
+            tokens.push({ type: 'CONVERT_KEYWORD', value: word, pos: start });
+          } else {
+            tokens.push({ type: 'IDENT', value: word, pos: start });
+          }
+        } else if (word === 'of') {
           tokens.push({ type: 'OPERATOR', value: 'of', pos: start });
         } else {
           tokens.push({ type: 'IDENT', value: word, pos: start });
@@ -280,7 +301,7 @@ export class CalculationEngine {
       tokens[2].type === 'ASSIGN'
     ) {
       const constName = tokens[1].value;
-      if (this.reservedWords.has(constName.toLowerCase())) {
+      if (this.isReservedIdentifier(constName)) {
         throw new Error(`Cannot assign to reserved identifier "${constName}"`);
       }
       if (/^[0-9]/.test(constName)) {
@@ -311,7 +332,7 @@ export class CalculationEngine {
     // Check for variable assignment: `IDENT = expr`
     if (tokens.length >= 2 && tokens[0].type === 'IDENT' && tokens[1].type === 'ASSIGN') {
       const varName = tokens[0].value;
-      if (this.reservedWords.has(varName.toLowerCase())) {
+      if (this.isReservedIdentifier(varName)) {
         throw new Error(`Cannot assign to reserved identifier "${varName}"`);
       }
       if (/^[0-9]/.test(varName)) {

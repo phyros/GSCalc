@@ -31,6 +31,7 @@ export interface CommandResult {
   output?: string;
   error?: string;
   openModal?: 'help' | 'unit-help' | 'settings' | 'variables';
+  rawFormula?: string;
 }
 
 export function extractFormulaVariables(formula: string): { leftSide: string; rightSide: string; symbols: string[] } {
@@ -46,12 +47,13 @@ export function extractFormulaVariables(formula: string): { leftSide: string; ri
     throw new Error(`Left side of formula must be a valid variable identifier, got "${leftSide}"`);
   }
 
-  const reserved = new Set([
-    'ans', 'pi', 'e', 'to', 'in', 'as', 'of',
+  const mathFunctionsAndConstants = new Set([
+    'ans', 'pi', 'e',
     'sqrt', 'abs', 'round', 'floor', 'ceil',
     'sin', 'cos', 'tan', 'asin', 'acos', 'atan',
     'log', 'ln', 'exp', 'factorial', 'min', 'max', 'sum', 'avg'
   ]);
+  const lowercaseKeywords = new Set(['to', 'in', 'as', 'of', 'const']);
 
   const matches = formula.match(/[a-zA-Z_][a-zA-Z0-9_]*/g) || [];
   const distinctSymbols: string[] = [];
@@ -59,8 +61,12 @@ export function extractFormulaVariables(formula: string): { leftSide: string; ri
 
   for (const sym of matches) {
     const lower = sym.toLowerCase();
-    if (!reserved.has(lower) && !seen.has(lower)) {
-      seen.add(lower);
+    // Mathematical functions and constants (sin, pi, ans) are reserved regardless of casing.
+    // Language keywords ('to', 'in', 'as', 'of') are only reserved when strictly lowercase.
+    // Capitalized identifiers like 'To', 'In', 'As' are valid variable names.
+    const isReserved = mathFunctionsAndConstants.has(lower) || (lowercaseKeywords.has(sym) && sym === lower);
+    if (!isReserved && !seen.has(sym)) {
+      seen.add(sym);
       distinctSymbols.push(sym);
     }
   }
@@ -319,6 +325,7 @@ export function handleCommand(input: string, ctx: CommandContext): CommandResult
       return {
         handled: true,
         output: `Registering new formula: ${leftSide} = ${rightSide}\nPlease provide context/description for each variable.\n\n${symbols[0]} = ? (Enter description, e.g. "Distance"):`,
+        rawFormula: `${leftSide} = ${rightSide}`,
       };
     } catch (err: unknown) {
       return {
@@ -374,6 +381,7 @@ export function handleCommand(input: string, ctx: CommandContext): CommandResult
     return {
       handled: true,
       output: lines.join('\n'),
+      rawFormula: formula.rawFormula,
     };
   }
 

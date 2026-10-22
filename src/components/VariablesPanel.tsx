@@ -26,7 +26,7 @@ interface VariablesPanelProps {
   variables: Map<string, VariableItem>;
   constants: Map<string, UserConstant>;
   formulas: FormulaDefinition[];
-  onInsert: (text: string) => void;
+  onInsert: (text: string, replace?: boolean) => void;
   onDeleteVariable: (name: string) => void;
   onClearVariables: () => void;
   onSetVariable: (name: string, value: string) => void;
@@ -299,7 +299,11 @@ export const VariablesPanel: React.FC<VariablesPanelProps> = ({
                               </div>
                             </div>
 
-                            <div className="font-mono text-xs text-terminal-accent bg-[#06080c] px-2 py-1 rounded border border-terminal/40">
+                            <div 
+                              onClick={() => onInsert(f.rawFormula, true)}
+                              className="font-mono text-xs text-terminal-accent bg-[#06080c] px-2 py-1 rounded border border-terminal/40 cursor-pointer hover:border-terminal-accent/60 transition-colors"
+                              title="Click to paste formula into command input"
+                            >
                               {f.rawFormula}
                             </div>
 

@@ -200,7 +200,8 @@ export const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, onInsertE
               <div><kbd className="px-1.5 py-0.5 bg-terminal-card border border-terminal rounded text-terminal-accent">Enter</kbd> — Calculate & execute</div>
               <div><kbd className="px-1.5 py-0.5 bg-terminal-card border border-terminal rounded text-terminal-accent">Tab</kbd> — Accept autocomplete suggestion</div>
               <div><kbd className="px-1.5 py-0.5 bg-terminal-card border border-terminal rounded text-terminal-accent">↑ / ↓</kbd> — Recall previous calculations</div>
-              <div><kbd className="px-1.5 py-0.5 bg-terminal-card border border-terminal rounded text-terminal-accent">Double-Click</kbd> result — Insert into prompt</div>
+              <div><kbd className="px-1.5 py-0.5 bg-terminal-card border border-terminal rounded text-terminal-accent">Double-Click</kbd> lane / result — Insert formula or result</div>
+              <div><kbd className="px-1.5 py-0.5 bg-terminal-card border border-terminal rounded text-terminal-accent">Log Button</kbd> hover toolbar — View step-by-step trace &amp; units</div>
             </div>
           </div>
         </div>

@@ -275,6 +275,7 @@ export const App: React.FC = () => {
       displayResult: `Formula: ${formula.name} [${formula.rawFormula}]`,
       type: 'command',
       timestamp: Date.now(),
+      rawFormula: formula.rawFormula,
     };
     setHistory(db.addCalculation(entry));
   };
@@ -465,6 +466,7 @@ export const App: React.FC = () => {
             displayResult: `Saved to [${category}]: "${formulaName}" [${rawFormula}]`,
             type: 'command',
             timestamp: Date.now(),
+            rawFormula: rawFormula,
           };
           setHistory(db.addCalculation(entry));
           return;
@@ -564,6 +566,7 @@ export const App: React.FC = () => {
                 type: 'math',
                 conversionInfo: infoLines.join('\n'),
                 timestamp: Date.now(),
+                rawFormula: formula.rawFormula,
               };
 
               setHistory(db.addCalculation(entry));
@@ -579,6 +582,7 @@ export const App: React.FC = () => {
                 type: 'error',
                 error: errorMsg,
                 timestamp: Date.now(),
+                rawFormula: formula.rawFormula,
               };
               setHistory(db.addCalculation(entry));
             }
@@ -650,6 +654,7 @@ export const App: React.FC = () => {
             type: cmdResult.error ? 'error' : 'command',
             timestamp: Date.now(),
             error: cmdResult.error,
+            rawFormula: cmdResult.rawFormula,
           };
           const nextHist = db.addCalculation(entry);
           setHistory(nextHist);
@@ -731,6 +736,7 @@ export const App: React.FC = () => {
           unit: res.unit,
           targetUnit: res.targetUnit,
           conversionInfo: res.conversionInfo,
+          calculationLog: res.calculationLog,
           timestamp: Date.now(),
           recalculatedFromId,
         };
@@ -795,8 +801,18 @@ export const App: React.FC = () => {
   };
 
   // Insert into command input
-  const handleInsertInput = (text: string) => {
-    setCommandInput((prev) => (prev ? `${prev} ${text}` : text));
+  const handleInsertInput = (text: string, replace: boolean = false) => {
+    if (replace && interactivePrompt) {
+      setInteractivePrompt(null);
+    }
+    setCommandInput((prev) => (replace || !prev ? text : `${prev} ${text}`));
+    setTimeout(() => {
+      const inputEl = document.getElementById('terminal-command-input') as HTMLInputElement | null;
+      if (inputEl) {
+        inputEl.focus();
+        inputEl.setSelectionRange(inputEl.value.length, inputEl.value.length);
+      }
+    }, 50);
   };
 
   // Keyboard shortcut listener (Ctrl+L clear screen, Ctrl+F focus search)
