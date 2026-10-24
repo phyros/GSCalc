@@ -1,6 +1,6 @@
 {
   "name": "gscalc",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "type": "module",
   "main": "electron/main.cjs",
   "author": "GSCalc",
@@ -10,7 +10,12 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "electron:dev": "electron .",
-    "package": "npm run build && electron-builder --win --x64"
+    "bump:patch": "node scripts/bump-version.js patch",
+    "bump:minor": "node scripts/bump-version.js minor",
+    "bump:major": "node scripts/bump-version.js major",
+    "archive": "node scripts/archive-old.js",
+    "package": "node scripts/bump-version.js patch && npm run build && electron-builder --win --x64",
+    "package:no-bump": "npm run build && electron-builder --win --x64"
   },
   "build": {
     "appId": "com.gscalc.desktop",
@@ -26,11 +31,15 @@
       "target": [
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },

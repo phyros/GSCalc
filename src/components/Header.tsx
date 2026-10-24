@@ -10,6 +10,7 @@ import {
   Pin
 } from 'lucide-react';
 import { AngleMode } from '../types/calculator';
+import pkg from '../../package.json';
 
 interface HeaderProps {
   searchQuery: string;
@@ -48,7 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
           <Terminal className="w-4 h-4" />
           <span className="text-sm">GSCalc</span>
           <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-terminal-card border border-terminal text-muted-foreground font-normal">
-            v1.0
+            v{pkg.version}
           </span>
         </div>
 
