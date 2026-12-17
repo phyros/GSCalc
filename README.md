@@ -192,3 +192,14 @@ npx electron-builder --win --x64 -c.directories.output="D:/builds/GSCalc"
 ```
 
 To run the built app in Electron without packaging: `npm run build && npm run electron:dev`.
+
+### Releases & Auto-Update
+
+The installed app (NSIS installer) checks this repo's **GitHub Releases** for a newer version 5 seconds after launch and every 6 hours. A newer version downloads in the background; when it is ready GSCalc offers **Restart now** or **Later** (Later installs it the next time the app closes). The portable `.exe` does not auto-update.
+
+To publish a new version (requires the repo to be public so installed apps can read its releases):
+```powershell
+$env:GH_TOKEN = (gh auth token)
+npm run release           # bump patch version, build, upload installer + latest.yml to a new GitHub Release
+```
+`npm run release:no-bump` publishes the current version without bumping it. The upload includes `latest.yml` and the `.blockmap`, which the updater uses to find the new version and download only the changed parts.

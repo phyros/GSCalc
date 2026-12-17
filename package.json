@@ -1,6 +1,6 @@
 {
   "name": "gscalc",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "type": "module",
   "main": "electron/main.cjs",
   "author": "GSCalc",
@@ -16,8 +16,10 @@
     "bump:minor": "node scripts/bump-version.js minor",
     "bump:major": "node scripts/bump-version.js major",
     "archive": "node scripts/archive-old.js",
-    "package": "node scripts/bump-version.js patch && npm run build && electron-builder --win --x64",
-    "package:no-bump": "npm run build && electron-builder --win --x64"
+    "package": "node scripts/bump-version.js patch && npm run build && electron-builder --win --x64 --publish never",
+    "package:no-bump": "npm run build && electron-builder --win --x64 --publish never",
+    "release": "node scripts/bump-version.js patch && npm run build && electron-builder --win --x64 --publish always",
+    "release:no-bump": "npm run build && electron-builder --win --x64 --publish always"
   },
   "build": {
     "appId": "com.gscalc.desktop",
@@ -25,6 +27,14 @@
     "directories": {
       "output": "release"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "phyros",
+        "repo": "GSCalc",
+        "releaseType": "release"
+      }
+    ],
     "files": [
       "dist/**/*",
       "electron/**/*"
@@ -55,6 +65,7 @@
   "dependencies": {
     "clsx": "^2.1.1",
     "decimal.js": "^10.6.0",
+    "electron-updater": "^6.8.11",
     "lucide-react": "^1.16.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
