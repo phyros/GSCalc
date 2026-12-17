@@ -407,14 +407,14 @@ export class CalculationEngine {
   }
 
   private parseMultiplicative(peek: () => Token, consume: (t?: TokenType, v?: string) => Token): ASTNode {
-    let left = this.parsePower(peek, consume);
+    let left = this.parseUnary(peek, consume);
 
     while (
       peek().type === 'OPERATOR' &&
       (peek().value === '*' || peek().value === '/' || peek().value === 'of')
     ) {
       const op = consume().value;
-      const right = this.parsePower(peek, consume);
+      const right = this.parseUnary(peek, consume);
       if (op === 'of') {
         left = { type: 'PercentOf', percent: left, base: right };
       } else {
@@ -425,12 +425,14 @@ export class CalculationEngine {
     return left;
   }
 
+  // '^' binds tighter than unary minus: -2^2 = -(2^2) = -4.
+  // The exponent goes back through parseUnary so 2^-1 and 2^3^2 (right-assoc) work.
   private parsePower(peek: () => Token, consume: (t?: TokenType, v?: string) => Token): ASTNode {
-    const left = this.parseUnary(peek, consume);
+    const left = this.parsePostfix(peek, consume);
 
     if (peek().type === 'OPERATOR' && peek().value === '^') {
       consume();
-      const right = this.parsePower(peek, consume); // right-associative
+      const right = this.parseUnary(peek, consume); // right-associative
       return { type: 'Binary', op: '^', left, right };
     }
 
@@ -445,7 +447,7 @@ export class CalculationEngine {
       return { type: 'Unary', op: tok.value, argument: arg };
     }
 
-    return this.parsePostfix(peek, consume);
+    return this.parsePower(peek, consume);
   }
 
   private parsePostfix(peek: () => Token, consume: (t?: TokenType, v?: string) => Token): ASTNode {

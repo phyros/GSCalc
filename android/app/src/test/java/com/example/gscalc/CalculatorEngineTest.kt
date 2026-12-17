@@ -17,6 +17,14 @@ class CalculatorEngineTest {
     }
 
     @Test
+    fun testUnaryMinusBindsLooserThanPower() {
+        assertEquals("-4", calculator.execute("-2^2", ctx).result)
+        assertEquals("4", calculator.execute("(-2)^2", ctx).result)
+        assertEquals("0.5", calculator.execute("2^-1", ctx).result)
+        assertEquals("512", calculator.execute("2^3^2", ctx).result)
+    }
+
+    @Test
     fun testCapacitanceVoltageCharge() {
         // 200pF * 18V = 3.6 nC
         val res = calculator.execute("200pF * 18V", ctx)

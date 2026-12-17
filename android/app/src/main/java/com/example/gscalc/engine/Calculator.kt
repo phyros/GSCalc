@@ -316,11 +316,11 @@ class Calculator {
     }
 
     private fun parseMultiplicative(peek: () -> Token, consume: (TokenType?, String?) -> Token): ASTNode {
-        var left = parsePower(peek, consume)
+        var left = parseUnary(peek, consume)
 
         while (peek().type == TokenType.OPERATOR && (peek().value == "*" || peek().value == "/" || peek().value == "of")) {
             val op = consume(null, null).value
-            val right = parsePower(peek, consume)
+            val right = parseUnary(peek, consume)
             left = if (op == "of") {
                 ASTNode.PercentOf(left, right)
             } else {
@@ -330,12 +330,14 @@ class Calculator {
         return left
     }
 
+    // '^' binds tighter than unary minus: -2^2 = -(2^2) = -4.
+    // The exponent goes back through parseUnary so 2^-1 and 2^3^2 (right-assoc) work.
     private fun parsePower(peek: () -> Token, consume: (TokenType?, String?) -> Token): ASTNode {
-        val left = parseUnary(peek, consume)
+        val left = parsePostfix(peek, consume)
 
         if (peek().type == TokenType.OPERATOR && peek().value == "^") {
             consume(null, null)
-            val right = parsePower(peek, consume)
+            val right = parseUnary(peek, consume)
             return ASTNode.Binary("^", left, right)
         }
         return left
@@ -348,7 +350,7 @@ class Calculator {
             val arg = parseUnary(peek, consume)
             return ASTNode.Unary(tok.value, arg)
         }
-        return parsePostfix(peek, consume)
+        return parsePower(peek, consume)
     }
 
     private fun parsePostfix(peek: () -> Token, consume: (TokenType?, String?) -> Token): ASTNode {

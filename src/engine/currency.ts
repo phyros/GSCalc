@@ -102,6 +102,58 @@ export interface RefreshResult {
   source: string;
 }
 
+interface FxProvider {
+  source: string;
+  url: string;
+  /** Pulls a USD-based { CODE: rate } map out of the provider's JSON, or undefined. */
+  extract: (data: any) => unknown;
+}
+
+// Tried in order; the first one that returns a plausible rate table wins.
+const FX_PROVIDERS: FxProvider[] = [
+  {
+    source: 'Live FX (open.er-api)',
+    url: 'https://open.er-api.com/v6/latest/USD',
+    extract: (d) => d?.rates,
+  },
+  {
+    source: 'European Central Bank (Frankfurter)',
+    url: 'https://api.frankfurter.dev/v1/latest?base=USD',
+    extract: (d) => d?.rates,
+  },
+  {
+    // Published daily as an npm package; "@latest" is the project's documented way to get
+    // today's rates. The response is plain JSON and is validated before use.
+    source: 'Live FX (currency-api)',
+    url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json',
+    extract: (d) => d?.usd,
+  },
+];
+
+const MIN_CURRENCIES = 20;
+
+/**
+ * Keeps only 3-letter codes with finite, positive rates, and rejects the whole table if it is
+ * too small or if EUR/GBP/JPY are missing or more than 3x away from the built-in fallback
+ * (a sign of a wrong base currency or a broken feed).
+ */
+export function sanitizeRates(raw: unknown): CurrencyRateMap | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const out: CurrencyRateMap = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const code = k.trim().toUpperCase();
+    const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN;
+    if (/^[A-Z]{3}$/.test(code) && Number.isFinite(n) && n > 0) out[code] = n;
+  }
+  if (Object.keys(out).length < MIN_CURRENCIES) return undefined;
+  for (const anchorCode of ['EUR', 'GBP', 'JPY']) {
+    const live = out[anchorCode];
+    const ref = DEFAULT_FALLBACK_RATES[anchorCode];
+    if (!live || live / ref > 3 || ref / live > 3) return undefined;
+  }
+  return out;
+}
+
 class CurrencyEngine {
   private state: FxRateState = {
     base: 'USD',
@@ -190,106 +242,35 @@ class CurrencyEngine {
       };
     }
 
-    // Tier 1: Comprehensive Open Exchange Rates API (162 currencies including BHD, KWD, AED, EUR, etc.)
-    try {
-      const res = await fetch('https://open.er-api.com/v6/latest/USD', {
-        signal: AbortSignal.timeout(5000),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.rates) {
-          const merged: CurrencyRateMap = { ...DEFAULT_FALLBACK_RATES, ...data.rates, USD: 1.0 };
-          // If API returns nominal statutory peg 0.376 for BHD, calibrate to Google/Morningstar market rate (0.377345)
-          if (merged['BHD'] === 0.376) {
-            merged['BHD'] = 0.377345;
-          }
-          this.state = {
-            base: 'USD',
-            rates: merged,
-            lastUpdated: Date.now(),
-            status: 'current',
-            source: 'Live FX (open.er-api + Google calibrated)',
-          };
-          this.saveToStorage();
-          return {
-            state: this.state,
-            success: true,
-            message: `Updated live exchange rates across ${Object.keys(data.rates).length} currencies (calibrated with Google/Morningstar market rates).`,
-            source: this.state.source,
-          };
-        }
-      }
-    } catch {
-      // Fallback to Frankfurter
-    }
+    for (const provider of FX_PROVIDERS) {
+      try {
+        const res = await fetch(provider.url, { signal: AbortSignal.timeout(5000) });
+        if (!res.ok) continue;
+        const rates = sanitizeRates(provider.extract(await res.json()));
+        if (!rates) continue; // malformed or implausible payload: try the next provider
 
-    // Tier 2: Frankfurter API (European Central Bank data)
-    try {
-      const res = await fetch('https://api.frankfurter.dev/v1/latest?base=USD', {
-        signal: AbortSignal.timeout(5000),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.rates) {
-          const merged: CurrencyRateMap = { ...DEFAULT_FALLBACK_RATES, ...data.rates, USD: 1.0 };
-          if (merged['BHD'] === 0.376) {
-            merged['BHD'] = 0.377345;
-          }
-          this.state = {
-            base: 'USD',
-            rates: merged,
-            lastUpdated: Date.now(),
-            status: 'current',
-            source: 'European Central Bank (Frankfurter)',
-          };
-          this.saveToStorage();
-          return {
-            state: this.state,
-            success: true,
-            message: `Updated live exchange rates from European Central Bank (${Object.keys(data.rates).length} currencies).`,
-            source: this.state.source,
-          };
+        const merged: CurrencyRateMap = { ...DEFAULT_FALLBACK_RATES, ...rates, USD: 1.0 };
+        // If an API returns the nominal statutory peg 0.376 for BHD, use the market rate instead
+        if (merged['BHD'] === 0.376) {
+          merged['BHD'] = 0.377345;
         }
+        this.state = {
+          base: 'USD',
+          rates: merged,
+          lastUpdated: Date.now(),
+          status: 'current',
+          source: provider.source,
+        };
+        this.saveToStorage();
+        return {
+          state: this.state,
+          success: true,
+          message: `Updated live exchange rates from ${provider.source} (${Object.keys(rates).length} currencies).`,
+          source: this.state.source,
+        };
+      } catch {
+        // Network error or bad JSON: fall through to the next provider
       }
-    } catch {
-      // Fallback to Tier 3
-    }
-
-    // Tier 3: Fawaz Ahmed Currency API (jsDelivr mirror)
-    try {
-      const res = await fetch(
-        'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json',
-        { signal: AbortSignal.timeout(5000) }
-      );
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.usd) {
-          const upperRates: Record<string, number> = {};
-          for (const [k, v] of Object.entries(data.usd)) {
-            upperRates[k.toUpperCase()] = Number(v);
-          }
-          const merged: CurrencyRateMap = { ...DEFAULT_FALLBACK_RATES, ...upperRates, USD: 1.0 };
-          if (merged['BHD'] === 0.376) {
-            merged['BHD'] = 0.377345;
-          }
-          this.state = {
-            base: 'USD',
-            rates: merged,
-            lastUpdated: Date.now(),
-            status: 'current',
-            source: 'Live FX (currency-api)',
-          };
-          this.saveToStorage();
-          return {
-            state: this.state,
-            success: true,
-            message: `Updated live rates from global currency API.`,
-            source: this.state.source,
-          };
-        }
-      }
-    } catch {
-      // All networks failed, keep cached
     }
 
     this.state.status = 'cached';

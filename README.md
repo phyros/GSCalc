@@ -1,6 +1,6 @@
 # GSCalc — Terminal Calculator
 
-**GSCalc** is a keyboard-driven, offline-first terminal calculator application built with **React**, **TypeScript**, **Vite**, **Tailwind CSS**, and **Decimal.js**, architected for desktop distribution via **Tauri 2** and Windows.
+**GSCalc** is a keyboard-driven, offline-first terminal calculator application built with **React**, **TypeScript**, **Vite**, **Tailwind CSS**, and **Decimal.js**, packaged as a Windows desktop app with **Electron** and **electron-builder**. A separate native Android app (Kotlin / Jetpack Compose) lives in `android/`.
 
 ---
 
@@ -122,7 +122,7 @@ Enter Resistance (R): 4
   - **Volume & Fluid**: `l`, `ml`, `m3`, `gal`, `qt`, `pt`, `cup`, `floz`, `tbsp`, `tsp`
 - Interactive **Unit Reference Guide** modal with search and click-to-insert.
 
-### 5. Foreign Exchange Currency Conversion
+### 7. Foreign Exchange Currency Conversion
 - Offline-first: ships with built-in cached exchange rates.
 - Automatically refreshes in the background when internet connection is available (or manually via `refresh-rates` command / status bar click).
 - Syntax:
@@ -130,7 +130,7 @@ Enter Resistance (R): 4
   - `50 EUR in GBP`
   - `1200 JPY to USD`
 
-### 6. Interactive Terminal User Interface
+### 8. Interactive Terminal User Interface
 - **History list**:
   - Sequential calculation number `[#001]`, `[#002]`, etc.
   - Timestamp, original input vs resolved input.
@@ -146,8 +146,8 @@ Enter Resistance (R): 4
   - *Sleek Slate Cyan* (Modern developer slate)
   - *Tokyo Night* (Deep neon blue/purple)
   - *Dracula Purple* (High-contrast purple)
-- **Data Persistence & SQLite Export**:
-  - Full local storage database.
+- **Data Persistence**:
+  - History, variables, constants, formulas and settings are kept in the browser's `localStorage`.
   - One-click JSON backup export and import.
 
 ---
@@ -169,15 +169,26 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 npm run build
 ```
 
+### Tests
+```bash
+npm test          # run once
+npm run test:watch
+```
+
 ---
 
-## Desktop Packaging with Tauri 2
+## Desktop Packaging (Electron)
 
-When you are ready to produce a native Windows `.exe` / MSI installer:
-1. Ensure Rust and Cargo are installed from [rustup.rs](https://rustup.rs/).
-2. Run:
-   ```bash
-   npx @tauri-apps/cli init
-   npx @tauri-apps/cli build
-   ```
-The frontend is already configured with relative paths, offline-first storage, and clean abstractions to bundle seamlessly into Tauri 2.
+Build the Windows installer (NSIS) and portable `.exe`:
+```bash
+npm run package           # bumps the patch version, builds, packages
+npm run package:no-bump   # builds and packages without changing the version
+```
+Artifacts are written to `release/` (git-ignored). Older artifacts there are moved to `release/old/` by `npm run archive`.
+
+To write them somewhere else, override the output folder on the command line:
+```bash
+npx electron-builder --win --x64 -c.directories.output="D:/builds/GSCalc"
+```
+
+To run the built app in Electron without packaging: `npm run build && npm run electron:dev`.
